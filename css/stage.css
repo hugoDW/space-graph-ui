@@ -1,0 +1,321 @@
+/* ==========================================================================
+   Window frame, header, status bar & canvas layers
+   ========================================================================== */
+
+.studio {
+  height: 100dvh;
+  width: 100vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 16px;
+  overflow: hidden;
+}
+
+.reel-frame {
+  position: relative;
+  height: min(calc(100dvh - 32px), 960px);
+  aspect-ratio: 9 / 16;
+  max-width: calc(100vw - 310px);
+  background: var(--canvas-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+body.is-clean {
+  & .reel-frame {
+    max-width: calc(100vw - 32px);
+  }
+  & .director-rail {
+    display: none;
+  }
+  & .hud-menu {
+    display: inline-flex;
+  }
+}
+
+body.is-fullscreen {
+  & .studio {
+    padding: 0;
+    gap: 0;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+  & .reel-frame {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100dvh;
+    width: auto;
+    max-width: none;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+  }
+  & .director-rail {
+    height: 100dvh;
+    padding: 10px;
+    border-left: 1px solid var(--border);
+  }
+}
+
+/* Header */
+.hud-top {
+  position: relative;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 8px 0 16px;
+  background: var(--canvas-bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.hud-title {
+  margin: 0;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  & span {
+    margin-left: 6px;
+    font-weight: 400;
+    color: var(--fg-muted);
+  }
+}
+
+/* Only there when the panel is not: on narrow screens and while it is hidden. */
+.hud-menu {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px 0 9px;
+  background: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--fg);
+  font: 500 13px/18px var(--font-ui);
+  cursor: pointer;
+  flex-shrink: 0;
+
+  &:hover {
+    background: var(--surface-focus);
+  }
+}
+
+/* Status bar */
+.hud-bottom {
+  position: relative;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 16px;
+  background: var(--canvas-bg);
+  border-top: 1px solid var(--accent-line);
+  font: 400 12px/18px var(--font-mono);
+}
+
+.hud-home {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  fill: var(--accent);
+  shape-rendering: crispEdges;
+}
+
+/* One line high. What does not fit wraps out of sight, last item first. */
+.hud-focus {
+  flex: 1;
+  min-width: 0;
+  height: 18px;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  overflow: hidden;
+  white-space: nowrap;
+
+  & b {
+    font-weight: 500;
+  }
+  & em {
+    font-style: normal;
+    color: var(--tension);
+  }
+  & span {
+    color: var(--fg-muted);
+  }
+}
+
+.hud-status {
+  align-self: stretch;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--accent-soft);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+
+  & + & {
+    margin-left: 8px;
+  }
+  &:hover {
+    color: var(--fg);
+  }
+  &[hidden] {
+    display: none;
+  }
+}
+
+/* Canvas surface, with the dimmed camera picture behind it during hand tracking */
+.sim-viewport {
+  position: relative;
+  overflow: hidden;
+  background: var(--canvas-bg);
+  cursor: default;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+
+  &.is-space-pan {
+    cursor: grab;
+
+    & .sem-node {
+      pointer-events: none;
+    }
+  }
+
+  &.is-panning {
+    cursor: grabbing;
+  }
+
+  &.is-gesture-active {
+    cursor: none;
+  }
+}
+
+#cam-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  filter: saturate(0.42);
+  transition: opacity 220ms ease;
+
+  &.is-mirrored {
+    transform: scaleX(-1);
+  }
+}
+
+/* A wash in the background colour, so text stays readable on the camera picture in both themes. */
+.cam-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--canvas-bg);
+  transition: opacity 220ms ease;
+}
+
+body.is-cam-live {
+  & #cam-bg {
+    opacity: var(--cam-opacity);
+  }
+  & .cam-scrim {
+    opacity: 0.3;
+  }
+  & .domain-anchor {
+    color: var(--fg);
+  }
+}
+
+#bg-canvas,
+#edges-svg,
+#reticle-canvas,
+#domain-layer,
+#edge-labels-layer,
+#nodes-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#bg-canvas,
+#edges-svg,
+#reticle-canvas {
+  display: block;
+}
+
+#bg-canvas {
+  z-index: 1;
+}
+#domain-layer {
+  z-index: 2;
+}
+#edges-svg {
+  z-index: 3;
+}
+#edge-labels-layer {
+  z-index: 7;
+}
+#nodes-layer {
+  z-index: 8;
+}
+#reticle-canvas {
+  z-index: 112;
+}
+
+/* Names of the areas in the Map view */
+.domain-anchor {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+/* What a link does, written on the link */
+.rel-pill {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 1px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--fg-secondary);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+
+  &.is-tension {
+    color: var(--tension);
+  }
+}

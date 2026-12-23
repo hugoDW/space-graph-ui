@@ -1,0 +1,711 @@
+/* ==========================================================================
+   Cards
+   One markup from small tag to full card. The size of the card decides how
+   much of it is shown: see the steps at the end. Text never shrinks to fit.
+   ========================================================================== */
+
+.sem-node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  contain: layout style size;
+  container-type: size;
+  container-name: concept;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+
+  /* Colour of the most pressing measure */
+  --lead: var(--accent);
+
+  &.is-tension {
+    --lead: var(--tension);
+  }
+
+  &.is-neighbor {
+    border-color: rgba(var(--accent-rgb), 0.5);
+  }
+
+  &.is-primary,
+  &.is-bloom {
+    background: var(--surface-focus);
+    border-color: var(--border-strong);
+  }
+
+  &.is-primary {
+    box-shadow: var(--shadow);
+  }
+
+  &.is-dragging {
+    cursor: grabbing;
+    background: var(--surface-focus);
+    border-color: var(--accent);
+  }
+
+  &.is-fullscreen-panel {
+    background: var(--canvas-bg);
+    border-color: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    cursor: default;
+  }
+}
+
+/* The list is plain text. Only the row in use looks like a card. */
+.is-list .sem-node:not(.is-neighbor, .is-primary, .is-bloom, .is-dragging, .is-fullscreen-panel) {
+  background: var(--canvas-bg);
+  border-color: transparent;
+}
+
+/* Keep a subtle veil of the live camera visible even on a full card */
+body.is-cam-live .sem-node.is-fullscreen-panel {
+  background: color-mix(in srgb, var(--canvas-bg) 88%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   Shared bits
+   -------------------------------------------------------------------------- */
+
+.alert-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--tension);
+}
+
+.m-bar {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(var(--grid-rgb), 0.32);
+  overflow: hidden;
+
+  & > i {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--fg-muted);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Small tag and list row
+   -------------------------------------------------------------------------- */
+
+.layer-tag {
+  height: 100%;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--fg-secondary);
+  white-space: nowrap;
+
+  & > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.tag-short {
+  flex: 1 1 auto;
+}
+
+.is-tension .layer-tag,
+.is-neighbor .layer-tag,
+.is-primary .layer-tag {
+  color: var(--fg);
+}
+
+.tag-full,
+.tag-place,
+.tag-end {
+  display: none;
+}
+
+.tag-place,
+.tag-end {
+  font-weight: 400;
+  color: var(--fg-muted);
+}
+
+.tag-end .m-bar {
+  flex: 1 1 auto;
+
+  & > i {
+    background: var(--fg-secondary);
+  }
+}
+
+.tag-value {
+  width: 34px;
+  text-align: right;
+  color: var(--fg-secondary);
+}
+
+.is-tension .tag-end {
+  color: var(--tension);
+}
+
+/* --------------------------------------------------------------------------
+   Card
+   -------------------------------------------------------------------------- */
+
+.layer-card {
+  display: none;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--fg-secondary);
+
+  & :where(h3, h4, p, ol, li) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    list-style: none;
+  }
+}
+
+/* Top line: kind, code, place, attention, close */
+.c-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+
+.c-where {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.c-code,
+.c-place,
+.c-exit-btn {
+  display: none;
+}
+
+.c-alert {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--tension);
+
+  & > span {
+    display: none;
+  }
+}
+
+.c-exit-btn {
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  height: 26px;
+  padding: 0 10px;
+  background: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 13px;
+  color: var(--fg-secondary);
+  font: 500 12px / 16px var(--font-ui);
+  cursor: pointer;
+
+  & kbd {
+    font-size: 11px;
+    color: var(--fg-muted);
+  }
+
+  &:hover,
+  &.is-gesture-hover {
+    background: var(--surface-focus);
+    color: var(--fg);
+  }
+}
+
+@media (pointer: coarse) {
+  .c-exit-btn kbd {
+    display: none;
+  }
+}
+
+/* Name */
+.c-title.c-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.c-name,
+.c-name-short {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What is going on */
+.c-claim.c-claim {
+  flex-shrink: 0;
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+
+/* Right now, why, connected to */
+.c-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  gap: 8px 40px;
+  margin: 6px -10px 0;
+  padding: 0 10px;
+  overflow: hidden;
+
+  & > section {
+    width: 100%;
+  }
+
+  & h4 {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    color: var(--fg-muted);
+  }
+}
+
+.c-now h4,
+.m-row:not(.is-top) {
+  display: none;
+}
+
+.m-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 16px;
+
+  &.is-top {
+    font-weight: 500;
+    color: var(--fg);
+
+    & .m-bar > i {
+      background: var(--lead);
+    }
+  }
+}
+
+.m-value {
+  text-align: right;
+}
+
+.c-why {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  font-size: 12px;
+  line-height: 17px;
+
+  & h4 {
+    line-height: 17px;
+  }
+}
+
+.c-main {
+  display: none;
+}
+
+.c-links {
+  flex: 1 1 66px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Only whole rows: one that does not fit wraps out of sight instead of being cut. */
+.link-list {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  margin: 0 -10px;
+  overflow: hidden;
+}
+
+.link-row {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  padding: 5px 27px 5px 9px;
+  display: flex;
+  flex-direction: column;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--fg-secondary);
+  font: 400 13px / 18px var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+
+  & strong {
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  &.is-problem .l-verb {
+    color: var(--tension);
+  }
+
+  & .alert-dot {
+    margin: 0 1px;
+    vertical-align: 1px;
+  }
+
+  /* Small arrow: this opens the other card */
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    width: 6px;
+    height: 6px;
+    border: solid var(--fg-muted);
+    border-width: 1.5px 1.5px 0 0;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  &:hover,
+  &.is-gesture-hover {
+    background: var(--surface-focus);
+    border-color: var(--border-strong);
+
+    &::after {
+      border-color: var(--accent);
+    }
+  }
+}
+
+.l-note {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--fg-muted);
+}
+
+.link-row:focus-visible,
+.c-exit-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* On file */
+.c-facts.c-facts {
+  flex-shrink: 0;
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--fg-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Steps by size. These are the inside of the card, 2 px less than the outside.
+   ========================================================================== */
+
+/* List row: full name, then place, then the sorted measure or status */
+@container concept (min-width: 270px) and (max-height: 51px) {
+  .layer-tag {
+    padding: 0 10px;
+    gap: 8px;
+  }
+  .tag-short {
+    display: none;
+  }
+  .tag-full {
+    display: block;
+    flex: 1 1 0;
+  }
+  .tag-end {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+
+    &.is-measure {
+      width: 104px;
+    }
+  }
+}
+@container concept (min-width: 420px) and (max-height: 51px) {
+  .tag-full {
+    flex: 0 0 34%;
+  }
+  .tag-place {
+    display: block;
+    flex: 1 1 0;
+  }
+}
+
+/* 1. Kind and name */
+@container concept (min-width: 134px) and (min-height: 52px) {
+  .layer-tag {
+    display: none;
+  }
+  .layer-card {
+    display: flex;
+    padding: 8px 10px;
+  }
+  .c-name,
+  .c-claim.c-claim,
+  .c-body,
+  .c-facts.c-facts {
+    display: none;
+  }
+}
+
+/* 2. Its most pressing measure */
+@container concept (min-width: 160px) and (min-height: 74px) {
+  .c-body {
+    display: flex;
+  }
+  .c-why,
+  .c-links {
+    display: none;
+  }
+}
+
+/* 3. Full name, place, and "Needs attention" in words */
+@container concept (min-width: 204px) and (min-height: 74px) {
+  .c-name {
+    display: block;
+  }
+  .c-name-short {
+    display: none;
+  }
+  .c-alert {
+    padding: 2px 8px;
+    border-radius: 9px;
+    background: rgba(var(--tension-rgb), 0.14);
+
+    & > .alert-dot {
+      display: none;
+    }
+    & > span {
+      display: inline;
+    }
+  }
+}
+@container concept (min-width: 204px) and (min-height: 74px) {
+  .sem-node:not(.is-tension) .c-place {
+    display: inline;
+  }
+}
+@container concept (min-width: 293px) and (min-height: 74px) {
+  .c-place {
+    display: inline;
+  }
+}
+
+@container concept (min-width: 204px) and (min-height: 90px) {
+  .c-title.c-title {
+    margin-top: 4px;
+  }
+}
+
+/* 4. What is going on, and why when there is room: a part that does not fit wraps out of sight */
+@container concept (min-width: 240px) and (min-height: 160px) {
+  .layer-card {
+    padding: 11px 12px;
+  }
+  .c-head {
+    min-height: 18px;
+  }
+  .c-title.c-title {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 20px;
+    gap: 8px;
+  }
+  .c-claim.c-claim {
+    display: block;
+  }
+  .c-body {
+    margin-top: 8px;
+  }
+  .c-why {
+    display: grid;
+  }
+}
+@container concept (min-width: 420px) and (min-height: 128px) {
+  .layer-card {
+    padding: 11px 12px;
+  }
+  .c-claim.c-claim {
+    display: block;
+  }
+  .c-why {
+    display: grid;
+  }
+}
+
+/* 5. The facts on file */
+@container concept (min-width: 280px) and (min-height: 224px) {
+  .c-facts.c-facts {
+    display: block;
+  }
+}
+@container concept (min-width: 420px) and (min-height: 206px) {
+  .c-facts.c-facts {
+    display: block;
+  }
+}
+
+/* 6. The first links, as many as fit */
+@container concept (min-width: 280px) and (min-height: 304px) {
+  .c-links {
+    display: flex;
+  }
+}
+
+/* 7. Full card */
+@container concept (min-width: 290px) and (min-height: 540px) {
+  .layer-card {
+    padding: 16px 20px 14px;
+  }
+  .c-head {
+    min-height: 28px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .c-code {
+    display: inline;
+  }
+  .c-place {
+    display: none;
+  }
+  .c-alert {
+    padding: 3px 9px;
+    border-radius: 11px;
+  }
+  .c-exit-btn {
+    display: inline-flex;
+  }
+  .c-title.c-title {
+    margin-top: 10px;
+    font-size: 20px;
+    line-height: 26px;
+    gap: 10px;
+  }
+
+  .c-claim.c-claim {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 21px;
+  }
+  .c-body {
+    row-gap: 18px;
+    margin-top: 18px;
+  }
+  .c-now h4 {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+
+    & > span {
+      font-size: 11px;
+      font-weight: 400;
+    }
+  }
+  .m-row,
+  .m-row:not(.is-top) {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) 38px;
+    gap: 12px;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .c-why {
+    display: block;
+    font-size: 13px;
+    line-height: 20px;
+
+    & h4 {
+      margin-bottom: 4px;
+    }
+    & li:first-child {
+      color: var(--fg);
+    }
+  }
+  .c-main {
+    display: inline;
+    margin-left: 6px;
+    font-size: 11px;
+    line-height: 1;
+    color: var(--fg-muted);
+  }
+  .c-facts.c-facts {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    line-height: 16px;
+  }
+}
+@container concept (min-width: 460px) and (min-height: 540px) {
+  .c-place {
+    display: inline;
+  }
+}
+
+/* 8. Full card with room for two columns */
+@container concept (min-width: 698px) and (min-height: 440px) {
+  .layer-card {
+    padding: 28px max(32px, calc(50% - 440px)) 24px;
+  }
+  .c-claim.c-claim {
+    max-width: 60ch;
+  }
+  .c-body {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px 56px;
+    margin-top: 28px;
+  }
+  .c-links {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}

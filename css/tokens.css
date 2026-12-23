@@ -1,0 +1,147 @@
+/* ==========================================================================
+   Design Tokens, Themes & Minimal Resets
+   ========================================================================== */
+
+/* Rex: black, cream text, one mint accent, hairlines. Coral only ever means "needs attention". */
+:root,
+html[data-theme="rex"] {
+  color-scheme: dark;
+
+  --studio-bg: #000000;
+  --canvas-bg: #000000;
+  --surface: #0b0a09;
+  --surface-focus: #12110f;
+  --surface-muted: #060605;
+
+  --fg: #f1e7d6;
+  --fg-secondary: #b1aa9d;
+  --fg-muted: #8a8378;
+  --fg-invert: #0f2a10;
+
+  --border: #1f1d1a;
+  --border-strong: #38342e;
+
+  --accent: #a6e3a1;
+  --accent-rgb: 166, 227, 161;
+  --accent-soft: #a3c1a3;
+  --accent-line: #2c402a;
+  --badge: #a6e3a1;
+  --badge-ink: #0f2a10;
+
+  --tension: #ff8a7a;
+  --tension-rgb: 255, 138, 122;
+  --inflow: #a6e3a1;
+  --inflow-rgb: 166, 227, 161;
+
+  --grid-rgb: 138, 131, 120;
+  --edge-dim: #2a2722;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  --scrim: rgba(0, 0, 0, 0.6);
+  --cam-opacity: 0.22;
+}
+
+/* The same theme in bright gray and white. */
+html[data-theme="rex-light"] {
+  color-scheme: light;
+
+  --studio-bg: #f4f4f5;
+  --canvas-bg: #f4f4f5;
+  --surface: #ffffff;
+  --surface-focus: #ffffff;
+  --surface-muted: #ebebed;
+
+  --fg: #18181b;
+  --fg-secondary: #4a4a50;
+  --fg-muted: #5e5e65;
+  --fg-invert: #ffffff;
+
+  --border: #e0e0e3;
+  --border-strong: #c2c2c7;
+
+  --accent: #2b7436;
+  --accent-rgb: 43, 116, 54;
+  --accent-soft: #3f6a46;
+  --accent-line: #bddabb;
+  --badge: #a6e3a1;
+  --badge-ink: #0f2a10;
+
+  --tension: #b8332a;
+  --tension-rgb: 184, 51, 42;
+  --inflow: #2b7436;
+  --inflow-rgb: 43, 116, 54;
+
+  --grid-rgb: 94, 94, 101;
+  --edge-dim: #d6d6da;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  --scrim: rgba(0, 0, 0, 0.28);
+  --cam-opacity: 0.22;
+}
+
+:root {
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--studio-bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  accent-color: var(--accent);
+}
+
+/* Kept on labels with numbers. Real monospace is only for the status bar, keys and codes like A1.02. */
+.mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.code,
+kbd {
+  font-family: var(--font-mono);
+}
+
+.ms {
+  font-family: "Material Symbols Rounded";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  flex-shrink: 0;
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings:
+    "FILL" 0,
+    "wght" 300,
+    "GRAD" 0,
+    "opsz" 20;
+
+  &.is-filled {
+    font-variation-settings:
+      "FILL" 1,
+      "wght" 300,
+      "GRAD" 0,
+      "opsz" 20;
+  }
+}
