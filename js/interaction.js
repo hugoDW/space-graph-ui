@@ -47,6 +47,7 @@ export function createInteractionController({ state, dom, scene, graph, audio, o
   let dragLastPtr = { x: 0, y: 0 };
   let activeDragThreshold = MOUSE_DRAG_THRESHOLD;
   let lastDetentZoom = 1;
+  let lastZoomMs = 0;
   let lastMouseMoveMs = 0;
 
   function syncViewRect() {
@@ -643,9 +644,13 @@ export function createInteractionController({ state, dom, scene, graph, audio, o
     emitZoomDetent(prevRel, nextRel, forceDetent);
   }
 
+  // A notch sounds when a scroll starts, so a single slow click of a mouse wheel is heard, and then every 5% of zoom.
   function emitZoomDetent(prevRel, nextRel, force = false) {
+    const nowMs = performance.now();
+    const isNewNotch = nowMs - lastZoomMs > 60;
+    lastZoomMs = nowMs;
     const crossed = zoomLayerIndex(prevRel) !== zoomLayerIndex(nextRel);
-    if (force || crossed || Math.abs(Math.log(nextRel / Math.max(0.01, lastDetentZoom))) >= 0.068) {
+    if (force || crossed || isNewNotch || Math.abs(Math.log(nextRel / Math.max(0.01, lastDetentZoom))) >= 0.05) {
       audio.playZoomDetent(nextRel >= prevRel ? 1 : -1, nextRel, force || crossed);
       lastDetentZoom = nextRel;
     }

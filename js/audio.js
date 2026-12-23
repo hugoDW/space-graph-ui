@@ -51,6 +51,7 @@ const KEYS = {
   space: { pitch: 0.7, level: 1.15, length: 1.35, knock: 0.9 },
   tap: { pitch: 1.12, level: 0.13, length: 0.75, knock: 0.8 },
   tick: { pitch: 1.28, level: 0.08, length: 0.5, knock: 0.6 },
+  wheel: { pitch: 1.2, level: 0.36, length: 0.55, knock: 1.15 },
 };
 
 // The same key on its way up: quieter, shorter and a little higher.
@@ -59,6 +60,7 @@ const RELEASE = { pitch: 1.34, level: 0.34, length: 0.55, knock: 1.2 };
 const TAP_GAP = 0.085; // seconds between hover taps, about the speed of quick typing
 const TAP_WAIT = 0.07; // a tap that would have to wait longer than this is left out
 const TICK_GAP_MS = 45;
+const WHEEL_GAP_MS = 38; // a wheel spun fast still sounds like single notches
 
 export class HeliosAudioEngine {
   constructor({ defaultPack = DEFAULT_PACK, onStateChange = () => {} } = {}) {
@@ -73,6 +75,7 @@ export class HeliosAudioEngine {
     this.waiting = false;
     this.nextTapAt = 0;
     this.lastTickMs = 0;
+    this.lastWheelMs = 0;
     this.vuData = null;
   }
 
@@ -231,8 +234,16 @@ export class HeliosAudioEngine {
     else this._tick();
   }
 
+  // One notch of a scroll wheel. It climbs a little in pitch the closer you are, and sits lower on the way out.
   playZoomDetent(dir, relZoom = 1, layerCrossed = false) {
-    this._tick(dir > 0 ? 1.05 : 0.95, layerCrossed ? 1.5 : 1);
+    if (!this.ensureReady(true)) return;
+    const nowMs = performance.now();
+    if (nowMs - this.lastWheelMs < WHEEL_GAP_MS) return;
+    this.lastWheelMs = nowMs;
+    const closeness = clamp(Math.log(Math.max(1, relZoom)) / Math.log(5.2), 0, 1);
+    const key = KEYS.wheel;
+    const pitch = key.pitch * (0.92 + 0.22 * closeness) * (dir > 0 ? 1 : 0.9);
+    this._strike(0, { ...key, pitch, level: key.level * (layerCrossed ? 1.3 : 1) }, 0);
   }
 
   playPackPreview() {
@@ -277,13 +288,12 @@ export class HeliosAudioEngine {
     else this._up(name, { pan });
   }
 
-  _tick(pitch = 1, level = 1) {
+  _tick() {
     if (!this.ensureReady(true)) return;
     const nowMs = performance.now();
     if (nowMs - this.lastTickMs < TICK_GAP_MS) return;
     this.lastTickMs = nowMs;
-    const key = KEYS.tick;
-    this._strike(0, { ...key, pitch: key.pitch * pitch, level: key.level * level }, 0);
+    this._strike(0, KEYS.tick, 0);
   }
 
   _type(keysAt, spaceAt) {
