@@ -26,5 +26,3 @@ Then open http://localhost:5173.
 ## Credits
 
 Built on [continuous-ui](https://github.com/chuanqisun/code/tree/master/continuous-ui) by Sun Chuánqí, used under the MIT licence in `LICENSE.continuous-ui.txt`.
-
-Created in [T3 Code](https://t3.codes).
